@@ -229,6 +229,16 @@ made for it lives in the plugin's own folder and is removed with it.
 - Compound boolean queries: multi-clause AND/OR/NOT with contains/exact/begins_with operators for known-item lookups (title AND creator), exact-title checks, and OR expansion
 - Show physical shelf locations (library, location, call number, availability status) and direct full-text access links (proxied resource links, Alma link-resolver openurl) in search results and record details
 
+## Remote hosting (Claude chat)
+
+The server can also run over Streamable HTTP as a remote MCP server, so it can be added to Claude (claude.ai, Claude Desktop, mobile) as a custom connector:
+
+```bash
+primo-mcp-server --transport streamable-http --host 0.0.0.0 --port 8000
+```
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the Render proof-of-concept, the Docker image, the hosting environment variables, and the requirements for running it on Towson infrastructure.
+
 ## Development
 
 ```bash

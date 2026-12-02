@@ -1,0 +1,17 @@
+# Render Blueprint for the proof-of-concept deployment.
+# Render dashboard -> New -> Blueprint, pick this repo and branch.
+# RENDER_EXTERNAL_HOSTNAME (set by Render) is added to the allowed hosts
+# automatically, so no hostname needs to be configured here.
+services:
+  - type: web
+    name: primo-mcp
+    runtime: docker
+    plan: free  # "starter" keeps it awake (free sleeps after idle time)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: MCP_STATELESS
+        value: "true"
+      - key: PRIMO_RAG_MAX_SESSIONS
+        value: "500"

@@ -6,6 +6,7 @@ import asyncio
 import functools
 import json
 import logging
+import os
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -15,6 +16,8 @@ from typing import AsyncIterator, Literal
 import httpx
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.types import CallToolResult, TextContent
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from primo_mcp_server.citations import format_citation, invalid_style_message
 from primo_mcp_server.client import PrimoAPIError, PrimoClient
@@ -226,8 +229,18 @@ mcp = FastMCP(
 
 # Pinned retrievals for the RAG citation guardrail. Module-level so the
 # retrieve and validate tool calls of one conversation share state for the
-# lifetime of this stdio process.
-RAG_SESSIONS = RagSessionStore()
+# lifetime of the process. Over HTTP one process serves many users, so the
+# capacity is configurable (PRIMO_RAG_MAX_SESSIONS); the store lives in
+# memory, so a remote deployment should run a single worker/instance.
+RAG_SESSIONS = RagSessionStore(
+    max_sessions=int(os.environ.get("PRIMO_RAG_MAX_SESSIONS", "20"))
+)
+
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health(request: Request) -> JSONResponse:
+    """Liveness probe for hosting platforms (Render, load balancers)."""
+    return JSONResponse({"status": "ok"})
 
 
 def _tool_error_boundary(action: str):
